@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dünyalar Güzelime</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@0,600;1,600&family=Montserrat:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0b011d; --pink: #ff2d55; --purple: #a259ff; --gold: #ffd700; }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg); color: white; font-family: 'Montserrat', sans-serif; overflow-x: hidden; }
+
+        /* Reklam Engelleyici */
+        iframe, .powered-by, div[class*="tinyhost"] { display: none !important; }
+
+        /* PRELOADER */
+        #preloader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg); z-index: 3000; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+        }
+        .loader-heart { font-size: 50px; animation: beat 1s infinite; }
+
+        /* GİRİŞ EKRANI */
+        #entry-screen {
+            height: 100vh; display: flex; flex-direction: column; justify-content: center;
+            align-items: center; position: fixed; width: 100%; z-index: 2000;
+            background: radial-gradient(circle, #1a0233 0%, #0b011d 100%);
+            transition: 1.2s cubic-bezier(0.7, 0, 0.3, 1);
+        }
+        .entry-out { transform: translateY(-120%); opacity: 0; pointer-events: none; }
+
+        /* HABER BANDI - Animasyon başlangıçta durduruldu */
+        .news-container { background: #ff0000; padding: 12px 0; overflow: hidden; white-space: nowrap; border-bottom: 2px solid var(--pink); }
+        .news-text { 
+            display: inline-block; 
+            font-weight: bold; 
+            font-size: 0.9rem; 
+            padding-left: 100%; /* Başlangıç konumu ekran dışı */
+        }
+        
+        /* Butona basınca çalışacak animasyon sınıfı */
+        .news-active { 
+            animation: scrollText 20s linear infinite; 
+        }
+
+        @keyframes scrollText { 
+            0% { transform: translateX(0); } 
+            100% { transform: translateX(-200%); } 
+        }
+
+        /* NEDEN SEN MÜZESİ */
+        #museum { padding: 40px 20px; }
+        .museum-title { font-family: 'Dancing Script', cursive; font-size: 2.8rem; text-align: center; color: var(--pink); margin-bottom: 40px; }
+        .museum-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 45, 85, 0.2);
+            padding: 30px; border-radius: 0 30px 0 30px; margin-bottom: 25px;
+            font-family: 'Playfair Display', serif; font-size: 1.25rem; font-style: italic;
+            line-height: 1.6; text-align: center;
+        }
+
+        /* GÜZELİMİNNN KİMYASIII */
+        #chemistry { padding: 40px 20px; text-align: center; }
+        .fingerprint-wrapper {
+            width: 120px; height: 120px; margin: 0 auto 30px; position: relative;
+            cursor: pointer; border: 2px solid var(--purple); border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(162, 89, 255, 0.1); box-shadow: 0 0 20px var(--purple);
+        }
+        .fingerprint-svg { width: 80px; height: 80px; fill: var(--purple); transition: 0.3s; }
+        .fingerprint-wrapper:active .fingerprint-svg { fill: var(--pink); transform: scale(0.9); }
+        .scan-line { position: absolute; width: 100%; height: 3px; background: var(--pink); top: 0; left: 0; box-shadow: 0 0 15px var(--pink); display: none; z-index: 5; }
+        @keyframes scanning { 0% { top: 0%; } 100% { top: 100%; } }
+        
+        .stat-box { display: none; padding: 20px; text-align: left; }
+        .stat-item { opacity: 0; transform: translateX(-20px); transition: 0.8s ease-out; margin-bottom: 25px; }
+        .stat-item.show { opacity: 1; transform: translateX(0); }
+        .bar-wrap { background: #1a1a1a; height: 15px; border-radius: 10px; margin-top: 10px; border: 1px solid #333; overflow: hidden; }
+        .bar-fill { background: linear-gradient(90deg, var(--purple), var(--pink)); width: 0; height: 100%; transition: 1.5s cubic-bezier(0.1, 0, 0.1, 1); }
+
+        /* LABİRENT */
+        #maze-stage {
+            width: 95vw; height: 550px; background: #080808; margin: 0 auto;
+            border: 3px solid #1a1a1a; border-radius: 15px; position: relative; touch-action: none;
+        }
+        .wall { position: absolute; background: var(--purple); box-shadow: 0 0 8px var(--purple); }
+        #player { width: 44px; height: 44px; border-radius: 50%; border: 2px solid white; position: absolute; z-index: 100; object-fit: cover; }
+        #target { width: 55px; height: 55px; border-radius: 50%; border: 2px solid var(--gold); position: absolute; z-index: 90; object-fit: cover; right: 10px; bottom: 10px; }
+
+        /* ÖZEL MESAJ */
+        #win-modal {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+            width: 85%; background: #1a0233; border: 2px solid var(--pink); border-radius: 25px;
+            padding: 40px 20px; z-index: 5000; text-align: center; transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #win-modal.active { transform: translate(-50%, -50%) scale(1); }
+
+        /* KURABİYE */
+        .cookie-btn { font-size: 80px; cursor: pointer; transition: 0.4s; margin: 30px 0; display: inline-block; }
+        .broken-anim { transform: scale(0) rotate(45deg); opacity: 0; }
+
+        @keyframes beat { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <div id="preloader">
+        <div class="loader-heart">❤️</div>
+        <p style="margin-top:20px; font-weight:300;">Güzelim için hazırlanıyor...</p>
+    </div>
+
+    <div id="entry-screen">
+        <h1 class="museum-title" style="color:white; font-size: 3rem;">Hoş Geldin</h1>
+        <button onclick="startSurprise()" style="background:none; border:1px solid var(--pink); color:var(--pink); padding:15px 40px; border-radius:30px; cursor:pointer; font-weight:bold;">Başla ❤️</button>
+    </div>
+
+    <div id="win-modal">
+        <h2 style="font-family:'Dancing Script'; font-size: 2rem; color:var(--pink);">Sonunda kavuştukkk güzelimmmm benimmmm😘😘</h2>
+        <button onclick="document.getElementById('win-modal').classList.remove('active')" style="margin-top:30px; background:var(--pink); border:none; color:white; padding:12px 30px; border-radius:20px;">Seni Seviyorum</button>
+    </div>
+
+    <div id="content">
+        <div class="news-container">
+            <div class="news-text" id="news-line">
+                SON DAKİKA: Dünyanın en güzel kızı az önce sınavdan çıktı, yer yerinden oynuyor! • 
+                Bilim insanları şaşkın: Bu kadar tatlılık fizik kurallarına aykırı bulundu. • 
+                Ve bu tattluşşluğuuu güzelimin tatlışııı çookkkk özlediiiiiii •
+            </div>
+        </div>
+
+        <section id="museum">
+            <h2 class="museum-title">Neden Sen? Müzesi</h2>
+            <div class="museum-card">Çünkü benim dünyaalaarrrr güzelimsinnnn😍</div>
+            <div class="museum-card">Çünkü beni çoookk mutlu ediyosunnn</div>
+            <div class="museum-card">Çünkümsüüü çoookkk tatluşşsunnnn🫠</div>
+            <div class="museum-card">Çünküüü senii çoookkk çoookk seviyorummm</div>
+            <div class="museum-card">Çünkü sen olmayınca çoookkk mutsuz oluyorummm🥰</div>
+            <div class="museum-card">Çünküüü senle beraberken zamanın nasıl geçtiğini anlamıyorumm</div>
+            <div class="museum-card">Çünkümsüüü her yanınla her özelliğinle çoookkkk güzelsinnnn🫶</div>
+        </section>
+
+        <section id="chemistry">
+            <h2 class="museum-title" style="font-size:2rem;">Güzeliminnn Kimyasııı 🧪</h2>
+            <p id="scan-hint" style="margin-bottom: 20px;">Analiz için parmak izine basılı tut...</p>
+            <div class="fingerprint-wrapper" id="fp-area" ontouchstart="startScan()" ontouchend="cancelScan()" onmousedown="startScan()" onmouseup="cancelScan()">
+                <div class="scan-line" id="line"></div>
+                <svg class="fingerprint-svg" viewBox="0 0 24 24">
+                    <path d="M17.81 4.47c-.08 0-.16-.02-.23-.06C15.66 3.42 14 3 12.01 3c-1.98 0-3.86.47-5.57 1.41-.24.13-.54.04-.67-.2-.13-.24-.04-.55.2-.68C7.82 2.52 9.86 2 12.01 2c2.13 0 3.99.47 5.57 1.39.24.14.32.45.19.69-.1.15-.25.23-.4.23zM4.15 10.16c-.24 0-.46-.17-.51-.41-.06-.27.11-.53.38-.59 1.15-.25 2.1-.38 3.51-.38 1.41 0 2.85.2 4.28.59.26.07.41.34.34.6-.07.26-.34.41-.6.34-1.33-.37-2.67-.55-4.02-.55-1.31 0-2.18.12-3.21.35-.05.02-.11.05-.17.05zM9.54 20.91c-.13 0-.25-.05-.35-.15-.84-.82-1.42-1.9-1.63-3.05-.15-.8-.11-1.97.12-3.41.04-.27.3-.46.57-.42.27.04.46.3.42.57-.22 1.38-.26 2.47-.12 3.2.18 1 .68 1.93 1.35 2.58.2.19.2.51.01.71-.1.1-.24.17-.37.17zm11.23-5.26c-.1 0-.21-.03-.3-.1-.23-.15-.29-.46-.14-.69.9-1.38 1.38-3.01 1.38-4.71 0-4.66-3.79-8.44-8.45-8.44-3.44 0-6.57 2.05-7.96 5.21-.11.25-.4.37-.65.26-.25-.11-.37-.4-.26-.65 1.54-3.5 5.01-5.78 8.87-5.78 5.17 0 9.39 4.2 9.39 9.38 0 1.9-.53 3.71-1.54 5.26-.07.12-.2.18-.34.18zM12.01 22c-.13 0-.27-.05-.37-.15-.2-.19-.21-.51-.02-.71 2.37-2.45 3.68-5.69 3.68-9.12 0-2.98-2.42-5.4-5.4-5.4s-5.4 2.42-5.4 5.4c0 1.48.33 2.59.97 3.29.18.2.17.52-.03.7-.2.18-.52.17-.7-.03-1.02-1.11-1.42-2.8-1.42-3.96 0-3.62 2.94-6.56 6.56-6.56s6.56 2.94 6.56 6.56c0 3.84-1.47 7.47-4.14 10.21-.1.11-.24.17-.39.17z"/>
+                </svg>
+            </div>
+            <div class="stat-box" id="stats">
+                <div class="stat-item">
+                    <p>Güzellik Oranı (%∞)</p>
+                    <div class="bar-wrap"><div class="bar-fill" data-p="100"></div></div>
+                </div>
+                <div class="stat-item">
+                    <p>Tatluşşlukk Oranıı (%9999)</p>
+                    <div class="bar-wrap"><div class="bar-fill" data-p="100"></div></div>
+                </div>
+                <div class="stat-item">
+                    <p>Sinir Seviyesi (%0)</p>
+                    <div class="bar-wrap"><div class="bar-fill" data-p="5"></div></div>
+                </div>
+                <div class="stat-item">
+                    <p>Güzelimi Özleme Oranım (%1.000.000)</p>
+                    <div class="bar-wrap"><div class="bar-fill" data-p="100"></div></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="labirent" style="text-align:center;">
+            <h2 class="museum-title" style="font-size:2rem;">Labirent 🎮</h2>
+            <div id="maze-stage">
+                <img src="o.jpg" id="player" style="left:10px; top:10px;">
+                <img src="ben.jpg" id="target">
+                <div class="wall" style="top:80px; left:0; width:75%; height:15px;"></div>
+                <div class="wall" style="top:160px; right:0; width:75%; height:15px;"></div>
+                <div class="wall" style="top:240px; left:0; width:40%; height:15px;"></div>
+                <div class="wall" style="top:240px; left:55%; width:45%; height:15px;"></div>
+                <div class="wall" style="top:320px; left:20%; width:80%; height:15px;"></div>
+                <div class="wall" style="top:400px; left:0; width:30%; height:15px;"></div>
+                <div class="wall" style="top:400px; left:45%; width:55%; height:15px;"></div>
+                <div class="wall" style="top:480px; left:20%; width:60%; height:15px;"></div>
+            </div>
+        </section>
+
+        <section id="cookie" style="text-align:center; padding:80px 20px;">
+            <h2 class="museum-title">Şans Kurabiyesi 🥠</h2>
+            <div class="cookie-btn" id="c-btn" onclick="breakCookie()">🥠</div>
+            <p id="fortune" style="color:var(--gold); font-weight:bold; height:60px; padding:0 10px;"></p>
+        </section>
+    </div>
+
+    <script>
+        window.onload = () => {
+            setTimeout(() => { document.getElementById('preloader').style.display = 'none'; }, 1500);
+        };
+
+        function startSurprise() {
+            document.getElementById('entry-screen').classList.add('entry-out');
+            // Giriş butonuna basınca haber bandını başlat
+            document.getElementById('news-line').classList.add('news-active');
+        }
+
+        let scanTimer;
+        function startScan() {
+            document.getElementById('line').style.display = 'block';
+            document.getElementById('line').style.animation = 'scanning 2s linear infinite';
+            scanTimer = setTimeout(() => {
+                document.getElementById('fp-area').style.opacity = '0';
+                document.getElementById('scan-hint').style.display = 'none';
+                setTimeout(() => {
+                    document.getElementById('fp-area').style.display = 'none';
+                    document.getElementById('stats').style.display = 'block';
+                    const items = document.querySelectorAll('.stat-item');
+                    items.forEach((item, index) => {
+                        setTimeout(() => {
+                            item.classList.add('show');
+                            const fill = item.querySelector('.bar-fill');
+                            fill.style.width = fill.getAttribute('data-p') + '%';
+                        }, index * 1000);
+                    });
+                }, 500);
+            }, 2000);
+        }
+        function cancelScan() { clearTimeout(scanTimer); document.getElementById('line').style.display = 'none'; }
+
+        const p = document.getElementById('player');
+        const s = document.getElementById('maze-stage');
+        const t = document.getElementById('target');
+        const walls = document.querySelectorAll('.wall');
+        s.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const r = s.getBoundingClientRect();
+            const nextX = touch.clientX - r.left - 22;
+            const nextY = touch.clientY - r.top - 22;
+            const pBox = { left: nextX + 6, right: nextX + 38, top: nextY + 6, bottom: nextY + 38 };
+            let hit = false;
+            walls.forEach(w => {
+                const wBox = { left: w.offsetLeft, right: w.offsetLeft + w.offsetWidth, top: w.offsetTop, bottom: w.offsetTop + w.offsetHeight };
+                if (!(pBox.right < wBox.left || pBox.left > wBox.right || pBox.bottom < wBox.top || pBox.top > wBox.bottom)) hit = true;
+            });
+            if (!hit && nextX > 0 && nextX < r.width - 44 && nextY > 0 && nextY < r.height - 44) {
+                p.style.left = nextX + 'px'; p.style.top = nextY + 'px';
+            }
+            const tBox = { left: t.offsetLeft, right: t.offsetLeft + 55, top: t.offsetTop, bottom: t.offsetTop + 55 };
+            if (!(pBox.right < tBox.left || pBox.left > tBox.right || pBox.bottom < tBox.top || pBox.top > tBox.bottom)) document.getElementById('win-modal').classList.add('active');
+        });
+
+        let list = ["En güzel tesadüfümm sensinnn", "Şansım gün geçtikçe artıyo çünkü yanımda sen varsınnn", "En büyük şansımmm sensin güzelimmm", "Varlığın bile beni çoookkk mutlu ediyooo", "Yanında zaman çok hızlı geçiyooo", "Güzelliğinnn bazeennn gözümü alıyoo", "İyiii kiii varsınnn güzelimmm", "Sana bakınca içim kıpır kıpır oluyooo"];
+        let count = 0;
+        function breakCookie() {
+            const btn = document.getElementById('c-btn');
+            const fortuneDisp = document.getElementById('fortune');
+            if(count >= 8) {
+                fortuneDisp.innerText = "Şans kurabiyeleri bitti ama sana sevgimmm asla bitmezzzz dünyalarrr güzelimmm benimmm ❤️";
+                return;
+            }
+            btn.classList.add('broken-anim');
+            setTimeout(() => {
+                const i = Math.floor(Math.random() * list.length);
+                fortuneDisp.innerText = list.splice(i, 1)[0];
+                btn.classList.remove('broken-anim');
+                count++;
+            }, 400);
+        }
+    </script>
+</body>
+</html>
